@@ -110,10 +110,12 @@ export const TARJETAS: Tarjeta[] = [
   { id: 'fc2', nombre: 'Fibre Channel, 2 puertos', puertos: rep(2, 'sfp', 'fc') },
   { id: 'fc4', nombre: 'Fibre Channel, 4 puertos', puertos: rep(4, 'sfp', 'fc') },
   { id: 'sfp2', nombre: 'Ethernet 10/25 GbE SFP, 2 puertos', puertos: rep(2, 'sfp', 'eth') },
-  { id: 'sfp4', nombre: 'Ethernet 10 GbE SFP+, 4 puertos', puertos: rep(4, 'sfp', 'eth') },
+  { id: 'sfp4', nombre: 'Ethernet 10/25 GbE SFP, 4 puertos', puertos: rep(4, 'sfp', 'eth') },
   { id: 'qsfp2', nombre: 'Ethernet 100 GbE QSFP28, 2 puertos', puertos: rep(2, 'qsfp', 'eth') },
   { id: 'rj2', nombre: 'Ethernet RJ45, 2 puertos', puertos: rep(2, 'rj45', 'eth') },
   { id: 'rj4', nombre: 'Ethernet RJ45, 4 puertos', puertos: rep(4, 'rj45', 'eth') },
+  { id: 'usb2', nombre: 'USB, 2 puertos', puertos: rep(2, 'usb', 'usb') },
+  { id: 'interna', nombre: 'Tarjeta interna, sin puertos', puertos: [] },
 ]
 export const tarjeta = (id: string) => TARJETAS.find((t) => t.id === id) ?? TARJETAS[0]
 
@@ -390,6 +392,10 @@ interface DefServidor {
   frente: 'discos' | 'rejilla' | 'mixto'
   /** Tarjetas de serie, una por ranura. */
   ranuras: string[]
+  /** Nombre real de cada ranura; si falta, S1, S2… */
+  nombres?: string[]
+  /** Fuentes por columna. */
+  pila?: number
   vertical?: boolean
   fuentes: number
   /** Puertos integrados: [id, tipo, uso]. */
@@ -422,7 +428,8 @@ function servidor(d: DefServidor) {
     h.caja('frontal', 418, alto - 14, 8, 8, 1.6, '#cfd5d8').caja('frontal', 410, alto - 11, 2.6, 2.6, 0.8, '#5fe08a')
 
     // Trasera: fuentes a la izquierda, puertos integrados al centro, ranuras a la derecha.
-    const filas = d.u === 1 ? 1 : 2
+    const filas = d.pila ?? (d.u === 1 ? 1 : 2)
+    const nombre = (i: number) => d.nombres?.[i] ?? `S${i + 1}`
     const pw = d.u === 1 ? 62 : 104
     const ph = d.u === 1 ? alto - 6 : Math.min(40, (alto - 8) / 2)
     for (let i = 0; i < d.fuentes; i++) {
@@ -441,7 +448,7 @@ function servidor(d: DefServidor) {
     if (d.vertical) {
       const paso = Math.min(30, (ANCHO - finInt - 6) / n)
       const hr = Math.min(alto - 10, 112)
-      d.ranuras.forEach((t, i) => h.ranura(`S${i + 1}`, 'trasera', ANCHO - 4 - (n - i) * paso, 5, paso - 3, hr, t))
+      d.ranuras.forEach((t, i) => h.ranura(nombre(i), 'trasera', ANCHO - 4 - (n - i) * paso, 5, paso - 3, hr, t))
       if (alto - hr > 25) h.rejilla('trasera', finInt + 4, hr + 12, ANCHO - finInt - 12, alto - hr - 18)
     } else {
       const cols = d.u === 1 ? n : Math.ceil(n / 3)
@@ -449,7 +456,7 @@ function servidor(d: DefServidor) {
       const wr = Math.min(94, (ANCHO - finInt - 6) / cols - 3)
       const hr = d.u === 1 ? 26 : (alto - 12) / fil - 2
       d.ranuras.forEach((t, i) =>
-        h.ranura(`S${i + 1}`, 'trasera', ANCHO - 4 - (cols - Math.floor(i / fil)) * (wr + 3), 6 + (i % fil) * (hr + 2), wr, hr, t))
+        h.ranura(nombre(i), 'trasera', ANCHO - 4 - (cols - Math.floor(i / fil)) * (wr + 3), 6 + (i % fil) * (hr + 2), wr, hr, t))
     }
     if (d.u > 1) h.rejilla('trasera', finFuentes + 2, 5, Math.max(20, finInt - finFuentes - 6), alto * 0.42)
     return h.p
@@ -465,6 +472,9 @@ const bmcRed = (red: number, bmc = 'BMC'): DefServidor['integrados'] => [
   [bmc, 'rj45', 'gestion'], ['USB1', 'usb', 'usb'],
 ]
 const v = (n: number) => Array<string>(n).fill('vacia')
+/** Ranuras PCIe tal y como las nombra la HMC. */
+const C_P10 = ['C0', 'C1', 'C2', 'C3', 'C4', 'C7', 'C8', 'C9', 'C10', 'C11']
+const C_P8 = ['C2', 'C3', 'C5', 'C6', 'C7', 'C9', 'C10', 'C11', 'C12']
 
 // ───────────── IBM Z, PDU y gestión ─────────────
 
@@ -549,11 +559,11 @@ export const CATALOGO: Modelo[] = [
   S('sn2100', 'Mellanox SN2100', '16 QSFP28 de 100 GbE, medio ancho', sn2100, 200, 508, '#23262b'),
 
   P('e980', 'IBM Power E980', 'Nodo de 5U, 8 ranuras PCIe', 865, { u: 5, frente: 'mixto', vertical: true, fuentes: 4, ranuras: ['fc2', 'fc2', 'sfp4', 'rj4', ...v(4)], integrados: hmc() }),
-  P('s1124', 'IBM Power S1124', 'Power11, 4U', 800, { u: 4, frente: 'mixto', vertical: true, fuentes: 4, ranuras: ['fc2', 'fc2', 'sfp2', 'rj4', ...v(4)], integrados: hmc() }),
-  P('s1022', 'IBM Power S1022', 'Power10, 2U', 813, { u: 2, frente: 'mixto', vertical: true, fuentes: 2, ranuras: ['fc2', 'fc2', 'rj4', ...v(4)], integrados: hmc() }),
+  P('s1124', 'IBM Power S1124', 'Power11, 4U', 800, { u: 4, frente: 'mixto', vertical: true, fuentes: 4, pila: 4, ranuras: ['sfp4', 'fc4', 'vacia', 'vacia', 'vacia', 'sfp4', 'fc4', 'vacia', 'interna', 'vacia'], nombres: C_P10, integrados: hmc() }),
+  P('s1022', 'IBM Power S1022', 'Power10, 2U', 813, { u: 2, frente: 'mixto', vertical: true, fuentes: 2, ranuras: ['sfp2', 'vacia', 'fc2', 'vacia', 'vacia', 'sfp2', 'fc2', 'vacia', 'interna', 'vacia'], nombres: C_P10, integrados: hmc() }),
   P('s924', 'IBM Power S924', 'Power9, 4U', 769, { u: 4, frente: 'mixto', vertical: true, fuentes: 4, ranuras: ['fc2', 'fc2', 'rj4', ...v(5)], integrados: hmc() }),
   P('s812l', 'IBM Power S812L', 'Power8, 2U', 750, { u: 2, frente: 'mixto', vertical: true, fuentes: 2, ranuras: ['fc2', 'rj4', ...v(4)], integrados: hmc() }),
-  P('s822l', 'IBM Power S822L', 'Power8, 2U', 750, { u: 2, frente: 'mixto', vertical: true, fuentes: 2, ranuras: ['fc2', 'fc2', 'rj4', ...v(4)], integrados: hmc() }),
+  P('s822l', 'IBM Power S822L', 'Power8, 2U', 750, { u: 2, frente: 'mixto', vertical: true, fuentes: 2, ranuras: ['vacia', 'fc2', 'vacia', 'fc2', 'vacia', 'vacia', 'rj4', 'vacia', 'vacia'], nombres: C_P8, integrados: hmc() }),
   P('ac922', 'IBM Power AC922', 'Newell, Power9 con GPU, 2U', 845, { u: 2, frente: 'rejilla', vertical: true, fuentes: 2, ranuras: ['sfp2', ...v(3)], integrados: bmcRed(2) }),
   P('ic922', 'IBM Power IC922', 'Power9, 2U', 780, { u: 2, frente: 'discos', vertical: true, fuentes: 2, ranuras: ['sfp2', ...v(5)], integrados: bmcRed(2) }),
   P('s822lc', 'IBM Power S822LC', 'Minsky, Power8 con GPU, 2U', 820, { u: 2, frente: 'rejilla', vertical: true, fuentes: 2, ranuras: ['sfp2', ...v(2)], integrados: bmcRed(2) }),

@@ -96,9 +96,11 @@ function Buscador() {
     if (t.length < 2) return []
     const eq = p.equipos.filter((e) => [e.nombre, e.serie, e.responsable, ...e.ips].some((x) => x.toLowerCase().includes(t)))
       .map((e) => ({ k: e.id, titulo: e.nombre, sub: e.ips[0] ?? '', ir: () => { useCpd.getState().elegir({ de: 'equipo', id: e.id }); useCpd.getState().camara({ a: 'equipo', id: e.id }) } }))
+    const lp = p.equipos.flatMap((e) => (e.particiones ?? []).filter((x) => [x.nombre, x.ip ?? ''].some((y) => y.toLowerCase().includes(t)))
+      .map((x) => ({ k: `${e.id}/${x.nombre}`, titulo: x.nombre, sub: `En ${e.nombre}`, ir: () => { useCpd.getState().elegir({ de: 'equipo', id: e.id }); useCpd.getState().camara({ a: 'equipo', id: e.id }) } })))
     const ca = p.cables.filter((c) => c.etiqueta.toLowerCase().includes(t))
       .map((c) => ({ k: c.id, titulo: c.etiqueta, sub: 'Cable', ir: () => { useCpd.getState().elegir({ de: 'cable', id: c.id }); useCpd.getState().camara({ a: 'cable', id: c.id, inverso: false }) } }))
-    return [...eq, ...ca].slice(0, 12)
+    return [...eq, ...lp, ...ca].slice(0, 12)
   }, [p, t])
   return (
     <div className="buscador">

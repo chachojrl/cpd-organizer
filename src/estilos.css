@@ -93,6 +93,11 @@ dialog p { margin: 8px 0 16px; }
 .ficha form input { flex: 1; min-width: 0; }
 .ips li { display: grid; grid-template-columns: 98px minmax(0, 1fr) auto; gap: 8px; font-size: 14px; padding: 3px 0; }
 .ips span { color: var(--gris); overflow-wrap: anywhere; }
+.particiones li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; font-size: 14px; padding: 4px 0; }
+.particiones b { font-weight: 500; overflow-wrap: anywhere; }
+.particiones span, .particiones small { color: var(--gris); }
+.particiones small { grid-column: 1 / -1; font-size: 13px; }
+.particiones .apagada b { color: var(--gris); font-weight: 400; }
 .puertos li button { display: grid; grid-template-columns: 10px 74px minmax(0, 1fr); gap: 8px; align-items: center; width: 100%; border: 0; border-radius: 0; padding: 4px 2px; min-height: 28px; text-align: left; font-size: 14px; font-weight: 400; background: none; }
 .puertos li button:hover { background: #e8effe; }
 .puertos i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #8b979f; }

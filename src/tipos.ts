@@ -27,6 +27,16 @@ export interface ConfigPuerto {
   notas?: string
 }
 
+/** Partición lógica (LPAR) que corre en un Power. */
+export interface Particion {
+  nombre: string
+  sistema: string
+  activa: boolean
+  /** Solo si no está simplemente encendida o apagada. */
+  estado?: string
+  ip?: string
+}
+
 export interface Equipo {
   id: string
   modelo: string
@@ -42,6 +52,7 @@ export interface Equipo {
   responsable: string
   notas: string
   verificado: boolean
+  particiones?: Particion[]
 }
 
 export interface Rack {

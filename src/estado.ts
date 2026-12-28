@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { modelo, montar } from './catalogo'
 import { cablesSinPuerto, cableNuevo, equipoNuevo, huecosLibres, nuevoId, proyectoVacio } from './datos/nuevo'
+import { migrar } from './datos/migrar'
 import type { Cable, Equipo, Extremo, Montaje, Proyecto, Rack } from './tipos'
 
 export type Seleccion = { de: 'equipo'; id: string } | { de: 'puerto'; equipo: string; puerto: string } | { de: 'cable'; id: string } | { de: 'rack'; id: string } | null
@@ -74,7 +75,7 @@ export const useCpd = create<Estado>((set, get) => ({
   p: proyectoVacio(), pasado: [], futuro: [], sel: null, modo: null, vista: 'sala', orden: null, sobre: null, aviso: null,
 
   abrir: (p) => {
-    set({ p: { ...p, ping: p.ping ?? {} }, pasado: [], futuro: [], sel: null, modo: null })
+    set({ p: { ...migrar(p), ping: p.ping ?? {} }, pasado: [], futuro: [], sel: null, modo: null })
     get().camara({ a: 'sala', cara: 'trasera' })
   },
   cambiar: (f) => set((s) => ({ p: f(s.p), pasado: [...s.pasado.slice(-79), s.p], futuro: [] })),
@@ -97,7 +98,7 @@ export const useCpd = create<Estado>((set, get) => ({
     if (!e) return
     const m = sitioCercano(p, e)
     if (!m) return avisar('No queda sitio libre para otro igual.')
-    const copia: Equipo = { ...e, id: nuevoId('eq'), nombre: `${e.nombre} (copia)`, montaje: m, ips: [], serie: '', puertos: {} }
+    const copia: Equipo = { ...e, id: nuevoId('eq'), nombre: `${e.nombre} (copia)`, montaje: m, ips: [], serie: '', puertos: {}, particiones: undefined }
     cambiar((q) => ({ ...q, equipos: [...q.equipos, copia] }))
     set({ sel: { de: 'equipo', id: copia.id } })
     get().camara({ a: 'equipo', id: copia.id })

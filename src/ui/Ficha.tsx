@@ -37,7 +37,8 @@ function FichaEquipo({ e }: { e: Equipo }) {
   const [ip, setIp] = useState('')
   const m = modelo(e.modelo)
   const eq = montar(e)
-  const vm = useMemo(() => alojadas(e, p.ips), [e, p.ips])
+  const lpar = e.particiones ?? []
+  const vm = useMemo(() => alojadas(e, p.ips).filter((f) => !e.particiones?.some((x) => x.ip === f.ip)), [e, p.ips])
   const mt = e.montaje
   const rack = mt.en !== 'suelo' ? p.racks.find((r) => r.id === mt.rack) : undefined
   const libres = mt.en === 'rack' ? huecosLibres(p, mt.rack, m.alturaU, e.id) : []
@@ -127,6 +128,19 @@ function FichaEquipo({ e }: { e: Equipo }) {
         </ul>
       </section>
 
+      {lpar.length > 0 && (
+        <section>
+          <h3>Particiones ({lpar.filter((x) => x.activa).length} encendidas de {lpar.length})</h3>
+          <ul className="particiones">
+            {[...lpar].sort((a, b) => Number(b.activa) - Number(a.activa) || a.nombre.localeCompare(b.nombre)).map((x) => (
+              <li key={x.nombre} className={x.activa ? undefined : 'apagada'}>
+                <b>{x.nombre}</b><span>{x.sistema}</span><small>{[x.estado ?? (x.activa ? 'Encendida' : 'Apagada'), x.ip].filter(Boolean).join(', ')}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {vm.length > 0 && (
         <section>
           <h3>Máquinas alojadas ({vm.length})</h3>
@@ -143,7 +157,7 @@ function FichaEquipo({ e }: { e: Equipo }) {
   )
 }
 
-const nombreRanura = (id: string) => id.replace(/^C(\d)\/S(\d)$/, 'Controladora $1, ranura $2').replace(/^IO(\d)\/S(\d)$/, 'Cajón $1, ranura $2').replace(/^S(\d)$/, 'Ranura $1')
+const nombreRanura = (id: string) => id.replace(/^C(\d)\/S(\d)$/, 'Controladora $1, ranura $2').replace(/^IO(\d)\/S(\d)$/, 'Cajón $1, ranura $2').replace(/^S(\d)$/, 'Ranura $1').replace(/^(C\d+)$/, 'Ranura $1')
 
 function ConfigPuerto({ e, x }: { e: Equipo; x: Puerto }) {
   const editarEquipo = useCpd((s) => s.editarEquipo)
