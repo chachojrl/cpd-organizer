@@ -538,6 +538,7 @@ const A = (id: string, nombre: string, detalle: string, piezas: () => Piezas): M
 
 export const CATALOGO: Modelo[] = [
   S('san24b', 'IBM SAN24B-5', 'Brocade 6505, 24 puertos FC', brocadeFc(12, 'SAN24B-5')),
+  S('san24b6', 'IBM SAN24B-6', 'Brocade G610, 24 puertos FC de 32 Gb', brocadeFc(12, 'SAN24B-6')),
   S('san48b', 'IBM SAN48B-5', 'Brocade 6510, 48 puertos FC', brocadeFc(24, 'SAN48B')),
   S('vdx6740', 'Brocade VDX 6740', '48 SFP+ y 4 QSFP+', vdx),
   S('g8124e', 'IBM G8124E', '24 puertos SFP+ de 10 GbE', g8124),
