@@ -295,14 +295,14 @@ function rackSwitchCobre(columnas: number, nombre: string, ids: string[]) {
   }
 }
 
-function sx6012() {
+const mellanox12 = (rotulo: string) => () => {
   const w = 200
   const h = new Hoja(altoDe(1), w)
   h.zona('frontal', 32, 1, 136, h.alto - 2, '#8f96c4')
   h.puerto('frontal', 'PSU1', 'c14', 'corriente', 16, 22).puerto('frontal', 'PSU2', 'c14', 'corriente', 184, 22)
   dosFilas(h, 'frontal', 6, 46, 19.6, 6, 0, 'qsfp', 'eth', parImpar)
   h.puerto('frontal', 'mgmt', 'rj45', 'gestion', 161.5, 15).puerto('frontal', 'consola', 'rj45', 'gestion', 161.5, 30)
-  h.rejilla('trasera', 8, 5, w - 16, h.alto - 10).texto('trasera', w / 2, 41, 'Mellanox SX6012', 3.6, SERIGRAFIA, 600, 'center')
+  h.rejilla('trasera', 8, 5, w - 16, h.alto - 10).texto('trasera', w / 2, 41, rotulo, 3.6, SERIGRAFIA, 600, 'center')
   bandeja(h)
   return h.p
 }
@@ -544,7 +544,8 @@ export const CATALOGO: Modelo[] = [
   S('g8124e', 'IBM G8124E', '24 puertos SFP+ de 10 GbE', g8124),
   S('g7028', 'IBM G7028', '24 RJ45 y 4 SFP+', rackSwitchCobre(12, 'RackSwitch G7028', ['26', '25', '28', '27'])),
   S('g8052', 'IBM G8052', '48 RJ45 y 4 SFP+', rackSwitchCobre(24, 'G8052', ['49', '50', '51', '52'])),
-  S('sx6012', 'Mellanox SX6012', '12 QSFP, medio ancho', sx6012, 200, 400, '#23262b'),
+  S('sx6012', 'Mellanox SX6012', '12 QSFP, medio ancho', mellanox12('Mellanox SX6012'), 200, 400, '#23262b'),
+  S('sx1012', 'Mellanox SX1012', '12 QSFP de 40 GbE, medio ancho', mellanox12('Mellanox SX1012'), 200, 400, '#23262b'),
   S('sn2100', 'Mellanox SN2100', '16 QSFP28 de 100 GbE, medio ancho', sn2100, 200, 508, '#23262b'),
 
   P('e980', 'IBM Power E980', 'Nodo de 5U, 8 ranuras PCIe', 865, { u: 5, frente: 'mixto', vertical: true, fuentes: 4, ranuras: ['fc2', 'fc2', 'sfp4', 'rj4', ...v(4)], integrados: hmc() }),
