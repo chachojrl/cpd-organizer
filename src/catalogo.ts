@@ -568,6 +568,7 @@ export const CATALOGO: Modelo[] = [
   A('ess3000', 'IBM ESS 3000', '2U, Storage Scale', flash('Elastic Storage System 3000', '#1c4fd6', ['qsfp2', 'qsfp2', 'vacia'])),
 
   X('supermicro2u', 'Supermicro 2U', 'Supermicro', '2U Server', 'Host ESXi', { u: 2, frente: 'discos', vertical: true, fuentes: 2, ranuras: ['fc2', 'sfp2', ...v(4)], integrados: bmcRed(2, 'IPMI') }),
+  X('sys610c', 'Supermicro SYS-610C-TR', 'Supermicro', 'SYS-610C-TR', '1U, la ranura 3 es la segunda AIOM', { u: 1, frente: 'discos', fuentes: 2, ranuras: ['vacia', 'vacia', 'qsfp2'], integrados: bmcRed(2, 'IPMI') }),
   X('x3650m5', 'Lenovo System x3650 M5', 'Lenovo', 'System x3650 M5', '2U', { u: 2, frente: 'discos', fuentes: 2, ranuras: v(8), integrados: bmcRed(4, 'IMM') }),
   X('r650', 'Dell PowerEdge R650', 'DELL', 'R650', '1U', { u: 1, frente: 'discos', fuentes: 2, ranuras: ['fc2', 'sfp2'], integrados: bmcRed(2, 'iDRAC') }),
   X('r710', 'Dell PowerEdge R710', 'DELL', 'R710', '2U', { u: 2, frente: 'discos', fuentes: 2, ranuras: ['fc2', ...v(3)], integrados: bmcRed(4, 'iDRAC') }),
